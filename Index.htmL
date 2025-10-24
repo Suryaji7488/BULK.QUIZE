@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeFi Quiz</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #0d1117;
+      color: #c9d1d9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .quiz-container {
+      background-color: #161b22;
+      border-radius: 10px;
+      padding: 30px;
+      width: 90%;
+      max-width: 600px;
+      text-align: center;
+      box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+    }
+    h1 {
+      color: #58a6ff;
+      margin-bottom: 20px;
+    }
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, auto);
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .btn {
+      background-color: #21262d;
+      border: 1px solid #30363d;
+      color: #c9d1d9;
+      padding: 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.3s, color 0.3s;
+    }
+    .btn:hover {
+      background-color: #58a6ff;
+      color: #fff;
+    }
+    .hide {
+      display: none;
+    }
+    .correct {
+      background-color: #238636 !important;
+    }
+    .wrong {
+      background-color: #da3633 !important;
+    }
+    .controls {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <h1>DeFi Performance Quiz</h1>
+
+    <div id="question-container" class="hide">
+      <h2 id="question">Question text goes here</h2>
+      <div id="answer-buttons" class="btn-grid"></div>
+    </div>
+
+    <div class="controls">
+      <button id="start-btn" class="btn start-btn">Start Quiz</button>
+      <button id="next-btn" class="btn next-btn hide">Next</button>
+    </div>
+
+    <div id="score-container" class="hide">
+      <h2>Quiz Complete!</h2>
+      <p>Your score: <span id="final-score">0</span> / <span id="total-questions">0</span></p>
+      <button id="restart-btn" class="btn">Restart Quiz</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        question: "What stage has decentralized finance (DeFi) reached according to the passage?",
+        answers: [
+          { text: "Initial experimentation phase", correct: false },
+          { text: "Critical inflection point", correct: true },
+          { text: "Decline phase", correct: false },
+          { text: "Early adoption phase", correct: false }
+        ]
+      },
+      {
+        question: "Which DeFi primitives are mentioned as already matured?",
+        answers: [
+          { text: "Lending, swapping, and staking", correct: false },
+          { text: "Lending, swapping, and asset custody", correct: true },
+          { text: "Borrowing, minting, and farming", correct: false },
+          { text: "Trading, minting, and yield generation", correct: false }
+        ]
+      },
+      {
+        question: "What remains significantly behind in performance compared to centralized systems?",
+        answers: [
+          { text: "Token issuance", correct: false },
+          { text: "On-chain trading", correct: true },
+          { text: "Governance mechanisms", correct: false },
+          { text: "NFT marketplaces", correct: false }
+        ]
+      },
+      {
+        question: "What is identified as the single largest barrier to scaling decentralized markets?",
+        answers: [
+          { text: "Lack of liquidity", correct: false },
+          { text: "Poor user experience", correct: false },
+          { text: "Performance deficit in high-frequency orderbook trading", correct: true },
+          { text: "Complex regulations", correct: false }
+        ]
+      },
+      {
+        question: "What is BULK Exchange designed to solve?",
+        answers: [
+          { text: "Token price volatility", correct: false },
+          { text: "On-chain transaction fees", correct: false },
+          { text: "The performance deficit in decentralized trading", correct: true },
+          { text: "Smart contract bugs", correct: false }
+        ]
+      },
+      {
+        question: "BULK Exchange claims to achieve which level of performance?",
+        answers: [
+          { text: "Bank-grade", correct: false },
+          { text: "Enterprise-grade", correct: false },
+          { text: "Colocation-grade", correct: true },
+          { text: "Blockchain-grade", correct: false }
+        ]
+      },
+      {
+        question: "What is not compromised in BULK Exchange’s design?",
+        answers: [
+          { text: "Performance and scalability", correct: false },
+          { text: "Decentralization, censorship resistance, and permissionless access", correct: true },
+          { text: "Profitability and liquidity", correct: false },
+          { text: "Centralized custody", correct: false }
+        ]
+      },
+      {
+        question: "What does the passage imply about centralized exchanges?",
+        answers: [
+          { text: "They are slower than decentralized ones", correct: false },
+          { text: "They currently outperform DeFi in trading performance", correct: true },
+          { text: "They are obsolete", correct: false },
+          { text: "They have no liquidity advantage", correct: false }
+        ]
+      },
+      {
+        question: "What is the foundational principle of DeFi mentioned in the text?",
+        answers: [
+          { text: "User anonymity", correct: false },
+          { text: "Permissionless access", correct: true },
+          { text: "Government regulation", correct: false },
+          { text: "Centralized management", correct: false }
+        ]
+      },
+      {
+        question: "How is BULK Exchange described in relation to its engineering approach?",
+        answers: [
+          { text: "Built from existing frameworks", correct: false },
+          { text: "Forked from a centralized exchange", correct: false },
+          { text: "Engineered from first principles", correct: true },
+          { text: "Developed using legacy systems", correct: false }
+        ]
+      }
+    ];
+
+    const questionContainer = document.getElementById("question-container");
+    const questionElement = document.getElementById("question");
+    const answerButtons = document.getElementById("answer-buttons");
+    const nextButton = document.getElementById("next-btn");
+    const startButton = document.getElementById("start-btn");
+    const scoreContainer = document.getElementById("score-container");
+    const finalScore = document.getElementById("final-score");
+    const totalQuestions = document.getElementById("total-questions");
+    const restartButton = document.getElementById("restart-btn");
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    startButton.addEventListener("click", startQuiz);
+    nextButton.addEventListener("click", () => {
+      currentQuestionIndex++;
+      setNextQuestion();
+    });
+    restartButton.addEventListener("click", startQuiz);
+
+    function startQuiz() {
+      startButton.classList.add("hide");
+      scoreContainer.classList.add("hide");
+      questionContainer.classList.remove("hide");
+      currentQuestionIndex = 0;
+      score = 0;
+      setNextQuestion();
+    }
+
+    function setNextQuestion() {
+      resetState();
+      if (currentQuestionIndex < questions.length) {
+        showQuestion(questions[currentQuestionIndex]);
+      } else {
+        showScore();
+      }
+    }
+
+    function showQuestion(question) {
+      questionElement.textContent = question.question;
+      question.answers.forEach((answer) => {
+        const button = document.createElement("button");
+        button.textContent = answer.text;
+        button.classList.add("btn");
+        if (answer.correct) button.dataset.correct = answer.correct;
+        button.addEventListener("click", selectAnswer);
+        answerButtons.appendChild(button);
+      });
+    }
+
+    function resetState() {
+      nextButton.classList.add("hide");
+      while (answerButtons.firstChild) {
+        answerButtons.removeChild(answerButtons.firstChild);
+      }
+    }
+
+    function selectAnswer(e) {
+      const selectedButton = e.target;
+      const correct = selectedButton.dataset.correct === "true";
+      if (correct) score++;
+      Array.from(answerButtons.children).forEach((button) => {
+        setStatusClass(button, button.dataset.correct === "true");
+      });
+      nextButton.classList.remove("hide");
+    }
+
+    function setStatusClass(element, correct) {
+      clearStatusClass(element);
+      if (correct) element.classList.add("correct");
+      else element.classList.add("wrong");
+    }
+
+    function clearStatusClass(element) {
+      element.classList.remove("correct");
+      element.classList.remove("wrong");
+    }
+
+    function showScore() {
+      questionContainer.classList.add("hide");
+      scoreContainer.classList.remove("hide");
+      finalScore.textContent = score;
+      totalQuestions.textContent = questions.length;
+    }
+  </script>
+</body>
+</html>
